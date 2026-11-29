@@ -14,6 +14,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - Later signers see the signatures of those who signed before them drawn in their signature fields on the document, read-only, not only in the Already Signed list.
 
+### Security
+
+- curve25519-dalek 5.1.0 fixes RUSTSEC-2026-0620 (wrong results from the AVX-512 backend). OpenSign does not build that backend, so it was not affected; the update keeps the dependency check passing.
+
 ## [0.1.14] - 2026-11-27
 
 ### Added
