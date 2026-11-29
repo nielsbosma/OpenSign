@@ -24,7 +24,7 @@ Parten fyller i sina fält: text, tal, rullgardinsmenyer, flervalslistor, radiog
 
 I ett dokument som signeras i ordning ser en part som öppnar sin länk för tidigt "Andra signerar före dig. Vi mejlar dig när det är din tur."
 
-När andra har signerat eller godkänt listar sidan dem under **Redan signerat**, med när och hur de identifierade sig, så att en part till exempel ser att organisationen har signerat före dem.
+När andra har signerat eller godkänt listar sidan dem under **Redan signerat**, med när och hur de identifierade sig, så att en part till exempel ser att organisationen har signerat före dem. Deras signaturer visas också i deras signaturfält i dokumentet, skrivskyddade.
 
 ## Signera
 

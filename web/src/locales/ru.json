@@ -219,6 +219,7 @@
   "Created": "Создан",
   "Created automatically when the first document completes.": "Создаётся автоматически при завершении первого документа.",
   "Created by {name}": "Создал {name}",
+  "Created by {name} via {via}": "Создал {name} через {via}",
   "Created {created} · valid until {until}": "Создан {created} · действует до {until}",
   "Created {date}": "Создан {date}",
   "Ctrl+Enter sends.": "Ctrl+Enter — отправить.",
@@ -697,6 +698,8 @@
   "Sending": "Отправка",
   "Sent": "Отправлен",
   "Sent for signing": "Отправлено на подпись",
+  "Sent for signing by {name} via {via}": "Отправил на подпись {name} через {via}",
+  "Sent for signing by {name}": "Отправил на подпись {name}",
   "Sent {date}": "Отправлен {date}",
   "Session Length (Hours)": "Длительность сеанса (часов)",
   "Set It Up Now": "Настроить сейчас",
@@ -1695,5 +1698,6 @@
   "Relay Address": "Адрес ретранслятора",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "Служба, которая снова показывает отчёт, выполняет вход пользователя через GitHub и создаёт issue. Только https.",
   "OpenSign Is in Beta": "OpenSign в бета-версии",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "Расскажите, что работает, а что нет, с помощью {icon} значка жука вверху страницы. Обещаем ответить быстро."
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "Расскажите, что работает, а что нет, с помощью {icon} значка жука вверху страницы. Обещаем ответить быстро.",
+  "{name} via {via}": "{name} через {via}"
 }

@@ -24,7 +24,7 @@ A parte preenche os seus campos: texto, números, listas suspensas, listas de m�
 
 Em um documento que é assinado em ordem, uma parte que abre o link cedo demais vê "Outras pessoas assinam antes de você. Enviaremos um e-mail quando for a sua vez."
 
-Depois que outros assinaram ou aprovaram, a página os lista em **Já assinado**, com quando e como se identificaram, para que uma parte veja, por exemplo, que sua organização assinou antes dela.
+Depois que outros assinaram ou aprovaram, a página os lista em **Já assinado**, com quando e como se identificaram, para que uma parte veja, por exemplo, que sua organização assinou antes dela. As assinaturas deles também aparecem nos seus campos de assinatura no documento, somente para leitura.
 
 ## Assinar
 

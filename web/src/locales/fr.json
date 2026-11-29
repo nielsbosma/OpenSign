@@ -219,6 +219,7 @@
   "Created": "Créé",
   "Created automatically when the first document completes.": "Créé automatiquement quand le premier document est terminé.",
   "Created by {name}": "Créé par {name}",
+  "Created by {name} via {via}": "Créé par {name} via {via}",
   "Created {created} · valid until {until}": "Créé le {created} · valide jusqu’au {until}",
   "Created {date}": "Créé le {date}",
   "Ctrl+Enter sends.": "Ctrl+Entrée envoie.",
@@ -697,6 +698,8 @@
   "Sending": "Envoi",
   "Sent": "Envoyé",
   "Sent for signing": "Envoyé pour signature",
+  "Sent for signing by {name} via {via}": "Envoyé pour signature par {name} via {via}",
+  "Sent for signing by {name}": "Envoyé pour signature par {name}",
   "Sent {date}": "Envoyé le {date}",
   "Session Length (Hours)": "Durée de session (heures)",
   "Set It Up Now": "Le configurer maintenant",
@@ -1695,5 +1698,6 @@
   "Relay Address": "Adresse du relais",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "Le service qui affiche à nouveau le rapport, connecte l’utilisateur avec GitHub et crée le ticket. https uniquement.",
   "OpenSign Is in Beta": "OpenSign est en bêta",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "Dites-nous ce qui marche et ce qui ne marche pas avec l’{icon} icône d’insecte en haut de la page. Nous promettons d’être rapides."
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "Dites-nous ce qui marche et ce qui ne marche pas avec l’{icon} icône d’insecte en haut de la page. Nous promettons d’être rapides.",
+  "{name} via {via}": "{name} via {via}"
 }

@@ -24,7 +24,7 @@ The party fills in their fields: text, numbers, dropdowns, multi-select lists, r
 
 In a document that signs in order, a party who opens their link early sees "Others sign before you. We will email you when it is your turn."
 
-Once others have signed or approved, the page lists them under **Already Signed**, with when and how they identified, so a party sees for example that your organisation has signed before them.
+Once others have signed or approved, the page lists them under **Already Signed**, with when and how they identified, so a party sees for example that your organisation has signed before them. Their signatures are also drawn in their signature fields on the document, read-only.
 
 ## Signing
 

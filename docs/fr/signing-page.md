@@ -24,7 +24,7 @@ La partie remplit ses champs : texte, nombres, listes déroulantes, listes à ch
 
 Dans un document qui se signe dans l’ordre, une partie qui ouvre son lien trop tôt voit « D’autres personnes signent avant vous. Nous vous enverrons un e-mail quand ce sera votre tour. »
 
-Lorsque d'autres ont déjà signé ou approuvé, la page les liste sous **Déjà signé**, avec la date et le moyen d'identification, pour qu'une partie voie par exemple que votre organisation a signé avant elle.
+Lorsque d'autres ont déjà signé ou approuvé, la page les liste sous **Déjà signé**, avec la date et le moyen d'identification, pour qu'une partie voie par exemple que votre organisation a signé avant elle. Leurs signatures apparaissent aussi dans leurs champs de signature sur le document, en lecture seule.
 
 ## Signer
 

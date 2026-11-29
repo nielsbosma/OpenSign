@@ -4,11 +4,40 @@ import { formatDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 
+/** The person an integration sent for, as the audit trail records it: name, email or both. */
+export function senderOf(value: { senderName?: string | null; senderEmail?: string | null } | null | undefined) {
+  const name = value?.senderName?.trim();
+  const email = value?.senderEmail?.trim();
+  return name && email ? `${name} (${email})` : name || email || null;
+}
+
+/** "Anna Berg (anna@example.com) via api@example.com", or just the actor when nobody else is named. */
+export function actedFor(actor: string | null | undefined, metadata: unknown) {
+  const sender = senderOf(metadata as { senderName?: string; senderEmail?: string } | null);
+  const email = (metadata as { senderEmail?: string } | null)?.senderEmail?.trim().toLowerCase();
+  if (!sender || !actor) return sender ?? actor ?? '';
+  return email === actor.toLowerCase() ? sender : t('{name} via {via}', { name: sender, via: actor });
+}
+
 function timeline(doc: DocumentView) {
-  const events: { at: string; text: string }[] = [
-    { at: doc.createdAt, text: doc.ownerName ? t('Created by {name}', { name: doc.ownerName }) : t('Created') },
-  ];
-  if (doc.sentAt) events.push({ at: doc.sentAt, text: t('Sent for signing') });
+  const sender = senderOf(doc);
+  const created = sender
+    ? doc.ownerName
+      ? t('Created by {name} via {via}', { name: sender, via: doc.ownerName })
+      : t('Created by {name}', { name: sender })
+    : doc.ownerName
+      ? t('Created by {name}', { name: doc.ownerName })
+      : t('Created');
+  const events: { at: string; text: string }[] = [{ at: doc.createdAt, text: created }];
+  if (doc.sentAt)
+    events.push({
+      at: doc.sentAt,
+      text: sender
+        ? doc.ownerName
+          ? t('Sent for signing by {name} via {via}', { name: sender, via: doc.ownerName })
+          : t('Sent for signing by {name}', { name: sender })
+        : t('Sent for signing'),
+    });
   for (const p of doc.parties) {
     if (p.notifiedAt) events.push({ at: p.notifiedAt, text: t('{name} was notified', { name: p.name }) });
     if (p.viewedAt) events.push({ at: p.viewedAt, text: t('{name} opened the document', { name: p.name }) });
@@ -59,7 +88,7 @@ export function ActivityPanel({ document }: { document: DocumentView }) {
                     <span className="text-xs text-muted-foreground">{formatDateTime(entry.occurredAt)}</span>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {entry.actorLabel} · {entry.surface}
+                    {actedFor(entry.actorLabel, entry.metadata)} · {entry.surface}
                   </div>
                 </li>
               ))}

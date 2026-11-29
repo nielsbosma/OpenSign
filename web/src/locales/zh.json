@@ -219,6 +219,7 @@
   "Created": "创建时间",
   "Created automatically when the first document completes.": "第一份文档完成时自动创建。",
   "Created by {name}": "由 {name} 创建",
+  "Created by {name} via {via}": "由 {name} 通过 {via} 创建",
   "Created {created} · valid until {until}": "创建于 {created} · 有效期至 {until}",
   "Created {date}": "创建于 {date}",
   "Ctrl+Enter sends.": "按 Ctrl+Enter 发送。",
@@ -697,6 +698,8 @@
   "Sending": "发送中",
   "Sent": "已发送",
   "Sent for signing": "已发起签署",
+  "Sent for signing by {name} via {via}": "由 {name} 通过 {via} 发起签署",
+  "Sent for signing by {name}": "由 {name} 发起签署",
   "Sent {date}": "发送于 {date}",
   "Session Length (Hours)": "会话时长（小时）",
   "Set It Up Now": "立即设置",
@@ -1695,5 +1698,6 @@
   "Relay Address": "中继地址",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "用于再次显示报告、让用户使用 GitHub 登录并创建 issue 的服务。仅限 https。",
   "OpenSign Is in Beta": "OpenSign 处于测试阶段",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "用页面顶部的 {icon} 虫子图标告诉我们哪些好用、哪些不好用。我们保证尽快处理。"
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "用页面顶部的 {icon} 虫子图标告诉我们哪些好用、哪些不好用。我们保证尽快处理。",
+  "{name} via {via}": "{name}（通过 {via}）"
 }

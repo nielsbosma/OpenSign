@@ -20,6 +20,7 @@ import { FormError } from '../auth/AuthLayout';
 import { AiReview } from './AiReview';
 import { AttachmentUploads } from './AttachmentUploads';
 import { EidIdentify } from './EidIdentify';
+import { earlierSignatures } from './earlier';
 import { framed, notifyHost, redirectAfter } from './embed';
 import { type Signature, SignaturePad } from './SignaturePad';
 import { INPUT_KINDS, initialValues, outcomes, problems, SignerField, type Upload } from './SignerFields';
@@ -589,6 +590,21 @@ function SignerScreen({
                 pages={pdf.pages}
                 overlay={(page) => (
                   <div className="pointer-events-none absolute inset-0">
+                    {earlierSignatures(view.signatures, page).map((s) => (
+                      <div key={s.key} className="absolute flex items-center overflow-hidden px-1" style={s.style}>
+                        {s.imagePngBase64 ? (
+                          <img
+                            src={`data:image/png;base64,${s.imagePngBase64}`}
+                            alt={s.name}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        ) : (
+                          <span dir="auto" title={s.name} className="truncate font-serif text-sm text-indigo-950 italic sm:text-lg">
+                            {s.typedName}
+                          </span>
+                        )}
+                      </div>
+                    ))}
                     {view.fields
                       .filter((f) => f.page === page)
                       .map((f) => {

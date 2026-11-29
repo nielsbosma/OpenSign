@@ -219,6 +219,7 @@
   "Created": "बनाया गया",
   "Created automatically when the first document completes.": "पहला दस्तावेज़ पूरा होने पर अपने आप बनता है।",
   "Created by {name}": "{name} द्वारा बनाया गया",
+  "Created by {name} via {via}": "{name} द्वारा {via} के माध्यम से बनाया गया",
   "Created {created} · valid until {until}": "{created} को बनाया गया · {until} तक मान्य",
   "Created {date}": "{date} को बनाया गया",
   "Ctrl+Enter sends.": "Ctrl+Enter से भेजें।",
@@ -697,6 +698,8 @@
   "Sending": "भेजा जा रहा है",
   "Sent": "भेजा गया",
   "Sent for signing": "हस्ताक्षर के लिए भेजा गया",
+  "Sent for signing by {name} via {via}": "{name} द्वारा {via} के माध्यम से हस्ताक्षर के लिए भेजा गया",
+  "Sent for signing by {name}": "{name} द्वारा हस्ताक्षर के लिए भेजा गया",
   "Sent {date}": "{date} को भेजा गया",
   "Session Length (Hours)": "सेशन की अवधि (घंटे)",
   "Set It Up Now": "अभी सेट करें",
@@ -1695,5 +1698,6 @@
   "Relay Address": "रिले पता",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "वह सेवा जो रिपोर्ट को फिर से दिखाती है, उपयोगकर्ता को GitHub से साइन इन कराती है और issue खोलती है। केवल https।",
   "OpenSign Is in Beta": "OpenSign बीटा में है",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "पेज के ऊपर {icon} बग आइकन से हमें बताएँ कि क्या ठीक चलता है और क्या नहीं। हम वादा करते हैं कि जल्दी जवाब देंगे।"
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "पेज के ऊपर {icon} बग आइकन से हमें बताएँ कि क्या ठीक चलता है और क्या नहीं। हम वादा करते हैं कि जल्दी जवाब देंगे।",
+  "{name} via {via}": "{name}, {via} के माध्यम से"
 }

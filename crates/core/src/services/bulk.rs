@@ -667,6 +667,7 @@ async fn send_row(ctx: &Ctx, conn: &mut PgConnection, bulk: &BulkJob, values: &B
             metadata: Some(json!({ "bulkSend": bulk.id })),
             folder_id: None,
             sender_name: None,
+            sender_email: None,
             sender_title: None,
         },
         docs::Origin::BulkSend,

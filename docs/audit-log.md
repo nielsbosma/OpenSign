@@ -7,7 +7,7 @@ Every change in OpenSign, every sign-in and every step a signer takes is written
 - Document events: created, edited, sent, opened, identified, signed, approved, declined, canceled, expired, completed, downloaded, deleted, and legal holds placed or released.
 - Account events: sign-ins (including failed ones), two-factor and passkey changes, password changes and resets.
 - Administration: invitations, role changes, deactivations, API keys created, changed and revoked, webhooks added and removed and deliveries resent, settings changes (with secret values masked), updates started.
-- Integrations: API calls, MCP calls and AI assistant actions are recorded as the user they act for.
+- Integrations: API calls, MCP calls and AI assistant actions are recorded as the user they act for. When an integration creates or sends a document for someone else with `senderName` and `senderEmail`, the entry also names that person, for example "Sent for signing by Anna Berg (anna@example.com) via api@example.com", in the audit trail, on the document's **Activity** and in the sealed document's events.
 
 Each entry has the time, the action (such as `document.signed`), what it was about, who did it (a user, an API key, a signer or the system), their IP address and browser where it applies, and the details of the change. Personal numbers, tokens and document contents are never written to it.
 

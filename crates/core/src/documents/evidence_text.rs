@@ -71,6 +71,19 @@ pub fn method(lang: Lang, method: AuthMethod, account: bool) -> &'static str {
     }
 }
 
+/// Who sent or created a document: the person an integration acted for, then the user it acted as.
+fn sender(actor: &str, metadata: &Value) -> String {
+    let text = |key: &str| metadata[key].as_str().map(str::trim).filter(|v| !v.is_empty());
+    let email = text("senderEmail");
+    let person = match (text("senderName"), email) {
+        (Some(name), Some(email)) => format!("{name} ({email})"),
+        (Some(name), None) => name.to_string(),
+        (None, Some(email)) => email.to_string(),
+        (None, None) => return actor.to_string(),
+    };
+    if email.is_some_and(|e| e.eq_ignore_ascii_case(actor)) { person } else { format!("{person} via {actor}") }
+}
+
 /// One line of the event log, or none for an action the log leaves out.
 pub fn event(lang: Lang, action: &str, actor: &str, metadata: &Value) -> Option<String> {
     let sv = lang == Lang::Sv;
@@ -80,10 +93,10 @@ pub fn event(lang: Lang, action: &str, actor: &str, metadata: &Value) -> Option<
         metadata[key].as_str().filter(|v| !v.is_empty()).map(str::to_string).unwrap_or_else(|| (if sv { sv_text } else { en }).to_string())
     };
     Some(match (action, sv) {
-        ("document.created", false) => format!("Created by {actor}"),
-        ("document.created", true) => format!("Skapat av {actor}"),
-        ("document.sent", false) => format!("Sent for signing by {actor}"),
-        ("document.sent", true) => format!("Skickat för signering av {actor}"),
+        ("document.created", false) => format!("Created by {}", sender(actor, metadata)),
+        ("document.created", true) => format!("Skapat av {}", sender(actor, metadata)),
+        ("document.sent", false) => format!("Sent for signing by {}", sender(actor, metadata)),
+        ("document.sent", true) => format!("Skickat för signering av {}", sender(actor, metadata)),
         ("party.notified", false) => format!("Invitation sent to {name} by {}", metadata["channel"].as_str().unwrap_or("email")),
         ("party.notified", true) => format!(
             "Inbjudan skickad till {name} via {}",
@@ -148,6 +161,25 @@ mod tests {
         assert_eq!(role(Lang::Sv, PartyRole::Signer), "Undertecknare");
         assert_eq!(method(Lang::Sv, AuthMethod::SeBankid, false), "Svenskt BankID");
         assert_eq!(method(Lang::En, AuthMethod::Standard, true), "Signed-in OpenSign account");
+    }
+
+    #[test]
+    fn sent_names_the_person_an_integration_sends_for() {
+        let api = "api@example.com";
+        assert_eq!(event(Lang::En, "document.sent", api, &json!({})).as_deref(), Some("Sent for signing by api@example.com"));
+        let both = json!({ "senderName": "Anna Berg", "senderEmail": "anna@example.com" });
+        assert_eq!(
+            event(Lang::En, "document.sent", api, &both).as_deref(),
+            Some("Sent for signing by Anna Berg (anna@example.com) via api@example.com")
+        );
+        assert_eq!(
+            event(Lang::Sv, "document.created", api, &both).as_deref(),
+            Some("Skapat av Anna Berg (anna@example.com) via api@example.com")
+        );
+        let name = json!({ "senderName": "Anna Berg", "senderEmail": null });
+        assert_eq!(event(Lang::En, "document.created", api, &name).as_deref(), Some("Created by Anna Berg via api@example.com"));
+        let own = json!({ "senderName": "Anna Berg", "senderEmail": "API@example.com" });
+        assert_eq!(event(Lang::En, "document.sent", api, &own).as_deref(), Some("Sent for signing by Anna Berg (API@example.com)"));
     }
 
     #[test]
