@@ -1188,6 +1188,8 @@ export type DocumentView = {
   sealedSha256?: string | null;
   /** Whether the seal carries a time stamp from the time stamp authority; unset until sealed. */
   sealedWithTimestamp?: boolean | null;
+  /** That person's email, recorded in the audit trail beside the user who sent it. */
+  senderEmail?: string | null;
   /** The person invitations name as the sender, instead of the owner. */
   senderName?: string | null;
   /** That person's title, shown after their name. */
@@ -1256,6 +1258,8 @@ export type DocumentsCreateInput = {
   language?: string | null;
   message?: string | null;
   metadata?: unknown;
+  /** That person's email. The audit trail and the sealed document's events then name them, for example "Sent for signing by Anna Berg (anna@example.com) via api@example.com". */
+  senderEmail?: string | null;
   /** The person the document is sent in the name of, named in invitations and on the signing page. Set it when an integration sends for someone else; without it, the owner of the API key is named. */
   senderName?: string | null;
   /** That person's job title, shown after their name, e.g. "HR Manager". */
@@ -1775,14 +1779,29 @@ export type ReviewLinkState = {
   available: boolean;
 };
 
+/** Where a signature sits on a page, in fractions of the page like a field. */
+export type SignatureSpot = {
+  height: number;
+  page: number;
+  width: number;
+  x: number;
+  y: number;
+};
+
 /** A signature or approval the document already carries. */
 export type SignedParty = {
   company?: string | null;
+  /** Their signature fields, where the page draws the signature read-only over the document. */
+  fields: Array<SignatureSpot>;
+  /** Their signature as a PNG, base64, when they drew it or typed it in a script the page cannot draw. */
+  imagePngBase64?: string | null;
   /** How they identified when they signed: `standard` (the link alone), `sms_pin`, `se_bankid`, `freja` or `broker`. */
   method: string;
   name: string;
   role: string;
   signedAt: string;
+  /** The name they typed, drawn in a script style when there is no image. */
+  typedName?: string | null;
   /** This is the party viewing the page. */
   you: boolean;
 };
@@ -1860,6 +1879,8 @@ export type DocumentsUpdateInput = {
   metadata?: unknown;
   /** Remind parties who have not signed every this many days; 0 turns reminders off. */
   reminderDays?: number | null;
+  /** That person's email, named in the audit trail; "" removes it. */
+  senderEmail?: string | null;
   /** The person the document is sent in the name of; "" removes it, so the owner is named again. */
   senderName?: string | null;
   /** That person's job title; "" removes it. */

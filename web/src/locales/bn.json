@@ -219,6 +219,7 @@
   "Created": "তৈরি",
   "Created automatically when the first document completes.": "প্রথম নথি সম্পন্ন হলে স্বয়ংক্রিয়ভাবে তৈরি হয়।",
   "Created by {name}": "{name} তৈরি করেছেন",
+  "Created by {name} via {via}": "{name} {via}-এর মাধ্যমে তৈরি করেছেন",
   "Created {created} · valid until {until}": "{created}-এ তৈরি · {until} পর্যন্ত বৈধ",
   "Created {date}": "{date}-এ তৈরি",
   "Ctrl+Enter sends.": "Ctrl+Enter চাপলে পাঠানো হয়।",
@@ -697,6 +698,8 @@
   "Sending": "পাঠানো হচ্ছে",
   "Sent": "পাঠানো হয়েছে",
   "Sent for signing": "স্বাক্ষরের জন্য পাঠানো হয়েছে",
+  "Sent for signing by {name} via {via}": "{name} {via}-এর মাধ্যমে স্বাক্ষরের জন্য পাঠিয়েছেন",
+  "Sent for signing by {name}": "{name} স্বাক্ষরের জন্য পাঠিয়েছেন",
   "Sent {date}": "{date}-এ পাঠানো",
   "Session Length (Hours)": "সেশনের দৈর্ঘ্য (ঘণ্টা)",
   "Set It Up Now": "এখনই সেট আপ করুন",
@@ -1695,5 +1698,6 @@
   "Relay Address": "রিলে ঠিকানা",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "যে পরিষেবা রিপোর্টটি আবার দেখায়, ব্যবহারকারীকে GitHub দিয়ে সাইন ইন করায় এবং issue খোলে। শুধু https।",
   "OpenSign Is in Beta": "OpenSign বেটা পর্যায়ে আছে",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "পেজের উপরের {icon} পোকার আইকন দিয়ে আমাদের জানান কী ঠিকমতো চলছে আর কী চলছে না। আমরা কথা দিচ্ছি দ্রুত সাড়া দেব।"
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "পেজের উপরের {icon} পোকার আইকন দিয়ে আমাদের জানান কী ঠিকমতো চলছে আর কী চলছে না। আমরা কথা দিচ্ছি দ্রুত সাড়া দেব।",
+  "{name} via {via}": "{name}, {via}-এর মাধ্যমে"
 }

@@ -26,7 +26,7 @@ use crate::error::{AppError, ErrorKind, Result, bad_request, conflict, too_many}
 use crate::jobs::enqueue;
 use crate::service::{Access, Meta, Service};
 use crate::settings::{OrgSettings, SecuritySettings, SmsSettings};
-use crate::storage::{FileRecord, NewFile, file_record, store_file};
+use crate::storage::{FileRecord, NewFile, file_record, read_file, store_file};
 
 pub(crate) const SESSION_MINUTES: i64 = 30;
 const CODE_MINUTES: i64 = 10;
@@ -184,6 +184,23 @@ pub struct SignedParty {
     pub method: String,
     /// This is the party viewing the page.
     pub you: bool,
+    /// Their signature as a PNG, base64, when they drew it or typed it in a script the page cannot draw.
+    pub image_png_base64: Option<String>,
+    /// The name they typed, drawn in a script style when there is no image.
+    pub typed_name: Option<String>,
+    /// Their signature fields, where the page draws the signature read-only over the document.
+    pub fields: Vec<SignatureSpot>,
+}
+
+/// Where a signature sits on a page, in fractions of the page like a field.
+#[derive(Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SignatureSpot {
+    pub page: i32,
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -261,7 +278,7 @@ pub(crate) async fn signer_view(
     let is_sender = in_person && owner.as_ref().is_some_and(|(_, email)| party.email.as_deref() == Some(email.as_str()));
     let organisation = if org.name.is_empty() { "OpenSign".to_string() } else { org.name.clone() };
     let sender = crate::documents::sender(conn, document, &organisation).await?;
-    let signatures = if locked { Vec::new() } else { signed_parties(conn, document, party).await? };
+    let signatures = if locked { Vec::new() } else { signed_parties(ctx, conn, document, party).await? };
     Ok(SignerView {
         document: SignerDocument {
             id: document.id,
@@ -306,29 +323,42 @@ pub(crate) async fn signer_view(
     })
 }
 
-async fn signed_parties(conn: &mut PgConnection, document: &DocumentRow, viewer: &PartyRow) -> Result<Vec<SignedParty>> {
-    let mut signed: Vec<SignedParty> = crate::documents::parties(conn, document.id)
-        .await?
-        .into_iter()
-        .filter_map(|p| {
-            let signed_at = p.signed_at?;
-            Some(SignedParty {
-                method: p
-                    .evidence
-                    .as_ref()
-                    .and_then(|e| e["auth"].as_str())
-                    .and_then(AuthMethod::parse)
-                    .unwrap_or(p.auth_to_sign())
-                    .as_str()
-                    .to_string(),
-                name: p.name.clone(),
-                company: p.company.clone().filter(|c| !c.trim().is_empty()),
-                role: p.role.clone(),
-                signed_at,
-                you: p.id == viewer.id,
-            })
-        })
-        .collect();
+async fn signed_parties(ctx: &Ctx, conn: &mut PgConnection, document: &DocumentRow, viewer: &PartyRow) -> Result<Vec<SignedParty>> {
+    let every = fields(conn, document.id).await?;
+    let outcomes = logic::evaluate_rows(&every, None);
+    let mut signed = Vec::new();
+    for p in crate::documents::parties(conn, document.id).await? {
+        let Some(signed_at) = p.signed_at else { continue };
+        let signature = p.signature.clone().unwrap_or_default();
+        let image_png_base64 = match signature["imageFileId"].as_str().and_then(|id| Uuid::try_parse(id).ok()) {
+            Some(id) => Some(B64.encode(read_file(&ctx.app.storage, ctx.keys(), &file_record(conn, id).await?).await?)),
+            None => None,
+        };
+        let spots = every
+            .iter()
+            .zip(&outcomes)
+            .filter(|(f, o)| o.visible && f.party_id == Some(p.id) && f.kind == FieldKind::Signature.as_str())
+            .map(|(f, _)| SignatureSpot { page: f.page, x: f.x, y: f.y, width: f.width, height: f.height })
+            .collect();
+        signed.push(SignedParty {
+            method: p
+                .evidence
+                .as_ref()
+                .and_then(|e| e["auth"].as_str())
+                .and_then(AuthMethod::parse)
+                .unwrap_or(p.auth_to_sign())
+                .as_str()
+                .to_string(),
+            typed_name: signature["typedName"].as_str().filter(|n| !n.trim().is_empty()).map(str::to_string),
+            image_png_base64,
+            fields: if p.role() == PartyRole::Signer { spots } else { Vec::new() },
+            name: p.name.clone(),
+            company: p.company.clone().filter(|c| !c.trim().is_empty()),
+            role: p.role.clone(),
+            signed_at,
+            you: p.id == viewer.id,
+        });
+    }
     signed.sort_by_key(|p| p.signed_at);
     Ok(signed)
 }

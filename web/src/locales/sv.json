@@ -219,6 +219,7 @@
   "Created": "Skapad",
   "Created automatically when the first document completes.": "Skapas automatiskt när det första dokumentet blir klart.",
   "Created by {name}": "Skapad av {name}",
+  "Created by {name} via {via}": "Skapad av {name} via {via}",
   "Created {created} · valid until {until}": "Skapad {created} · giltig till {until}",
   "Created {date}": "Skapad {date}",
   "Ctrl+Enter sends.": "Ctrl+Enter skickar.",
@@ -697,6 +698,8 @@
   "Sending": "Skickar",
   "Sent": "Skickat",
   "Sent for signing": "Skickat för signering",
+  "Sent for signing by {name} via {via}": "Skickat för signering av {name} via {via}",
+  "Sent for signing by {name}": "Skickat för signering av {name}",
   "Sent {date}": "Skickat {date}",
   "Session Length (Hours)": "Sessionslängd (timmar)",
   "Set It Up Now": "Ställ in det nu",
@@ -1695,5 +1698,6 @@
   "Relay Address": "Reläadress",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "Tjänsten som visar rapporten igen, loggar in användaren med GitHub och skapar ärendet. Bara https.",
   "OpenSign Is in Beta": "OpenSign är i beta",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "Berätta vad som fungerar och vad som inte gör det med {icon} buggikonen högst upp på sidan. Vi lovar att vara snabba."
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "Berätta vad som fungerar och vad som inte gör det med {icon} buggikonen högst upp på sidan. Vi lovar att vara snabba.",
+  "{name} via {via}": "{name} via {via}"
 }

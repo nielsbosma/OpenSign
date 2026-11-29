@@ -421,6 +421,7 @@ mod tests {
             archived_at: None,
             template_version: Some(3),
             sender_name: None,
+            sender_email: None,
             sender_title: None,
         }
     }

@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-11-29
+
+### Added
+
+- Integrations can pass `senderEmail` with `senderName` when creating or changing a document. The audit trail, the document's Activity and the events in the sealed document then name that person beside the API user, for example "Sent for signing by Anna Berg (anna@example.com) via api@example.com".
+
+### Changed
+
+- Later signers see the signatures of those who signed before them drawn in their signature fields on the document, read-only, not only in the Already Signed list.
+
 ## [0.1.14] - 2026-11-27
 
 ### Added

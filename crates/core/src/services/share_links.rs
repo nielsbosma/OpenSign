@@ -619,6 +619,7 @@ async fn start_document(ctx: &Ctx, conn: &mut PgConnection, slug: &str, request:
             metadata: Some(json!({ "shareLink": link.id })),
             folder_id: None,
             sender_name: None,
+            sender_email: None,
             sender_title: None,
         },
         Origin::ShareLink(link.id),

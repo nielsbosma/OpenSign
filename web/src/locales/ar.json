@@ -219,6 +219,7 @@
   "Created": "تاريخ الإنشاء",
   "Created automatically when the first document completes.": "يُنشأ تلقائيًا عند اكتمال أول مستند.",
   "Created by {name}": "أنشأه {name}",
+  "Created by {name} via {via}": "أنشأه {name} عبر {via}",
   "Created {created} · valid until {until}": "أُنشئ في {created} · صالح حتى {until}",
   "Created {date}": "أُنشئ في {date}",
   "Ctrl+Enter sends.": "Ctrl+Enter للإرسال.",
@@ -697,6 +698,8 @@
   "Sending": "جارٍ الإرسال",
   "Sent": "أُرسل",
   "Sent for signing": "أُرسل للتوقيع",
+  "Sent for signing by {name} via {via}": "أرسله {name} للتوقيع عبر {via}",
+  "Sent for signing by {name}": "أرسله {name} للتوقيع",
   "Sent {date}": "أُرسل في {date}",
   "Session Length (Hours)": "مدة الجلسة (ساعات)",
   "Set It Up Now": "إعداده الآن",
@@ -1695,5 +1698,6 @@
   "Relay Address": "عنوان الترحيل",
   "The service that shows the report again, signs the user in with GitHub and opens the issue. https only.": "الخدمة التي تعرض البلاغ مرة أخرى، وتسجّل دخول المستخدم باستخدام GitHub، وتفتح المشكلة. https فقط.",
   "OpenSign Is in Beta": "OpenSign في مرحلة تجريبية",
-  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "أخبرنا بما يعمل وما لا يعمل عبر {icon} أيقونة الحشرة أعلى الصفحة. نعدك بأن نكون سريعين."
+  "Tell us what works and what doesn’t with the {icon} bug icon at the top of the page. We promise to be fast.": "أخبرنا بما يعمل وما لا يعمل عبر {icon} أيقونة الحشرة أعلى الصفحة. نعدك بأن نكون سريعين.",
+  "{name} via {via}": "{name} عبر {via}"
 }

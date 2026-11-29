@@ -81,6 +81,16 @@ fn sender_text(value: Option<&str>, what: &str) -> Result<Option<String>> {
     Ok(value.map(|v| clean_text(v, what, 200)).transpose()?.map(|v| v.replace(['\n', '\t'], " ")).filter(|v| !v.is_empty()))
 }
 
+/// A sender's email, or none when empty.
+fn sender_email(value: Option<&str>) -> Result<Option<String>> {
+    value.map(str::trim).filter(|v| !v.is_empty()).map(normalize_email).transpose()
+}
+
+/// The person an integration sends for, which the audit trail records beside the user who acted.
+fn sender_metadata(name: Option<&str>, email: Option<&str>) -> Value {
+    json!({ "senderName": name, "senderEmail": email })
+}
+
 fn title(value: &str) -> Result<String> {
     let title = clean_text(value, "The title", 200)?.replace(['\n', '\t'], " ");
     if title.is_empty() {
@@ -278,6 +288,9 @@ pub struct CreateInput {
     pub sender_name: Option<String>,
     /// That person's job title, shown after their name, e.g. "HR Manager".
     pub sender_title: Option<String>,
+    /// That person's email. The audit trail and the sealed document's events then name them, for
+    /// example "Sent for signing by Anna Berg (anna@example.com) via api@example.com".
+    pub sender_email: Option<String>,
 }
 
 pub fn language(value: Option<&str>) -> Result<String> {
@@ -370,9 +383,11 @@ pub(crate) async fn create(
         (None, Some(t)) => t.message.clone(),
         (None, None) => String::new(),
     };
+    let sender_name = sender_text(input.sender_name.as_deref(), "The sender's name")?;
+    let sender_mail = sender_email(input.sender_email.as_deref())?;
     sqlx::query(
-            "insert into documents (id, title, is_template, template_id, owner_id, message, language, sequential, reminder_days, external_id, metadata, review_links, folder_id, template_version, sender_name, sender_title)
-             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
+            "insert into documents (id, title, is_template, template_id, owner_id, message, language, sequential, reminder_days, external_id, metadata, review_links, folder_id, template_version, sender_name, sender_title, sender_email)
+             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
         )
         .bind(id)
         .bind(title(&input.title)?)
@@ -391,8 +406,9 @@ pub(crate) async fn create(
         .bind(template.as_ref().is_none_or(|t| t.review_links))
         .bind(input.folder_id)
         .bind(version.as_ref().map(|(number, _)| *number))
-        .bind(sender_text(input.sender_name.as_deref(), "The sender's name")?)
+        .bind(&sender_name)
         .bind(sender_text(input.sender_title.as_deref(), "The sender's title")?)
+        .bind(&sender_mail)
         .execute(&mut *conn)
         .await?;
     let share_link = match origin {
@@ -407,15 +423,14 @@ pub(crate) async fn create(
         let new_ids = versions::apply(ctx, conn, content, id).await?;
         party_ids.extend(parties(conn, t.id).await?.iter().map(|p| p.id).zip(new_ids));
     }
-    audit(
-        ctx,
-        conn,
-        Entry::new("document.created", "document", id).metadata(json!({
-            "template": input.template_id, "templateVersion": version.as_ref().map(|(n, _)| n), "isTemplate": input.is_template,
-            "folder": input.folder_id, "shareLink": share_link,
-        })),
-    )
-    .await?;
+    let mut created = json!({
+        "template": input.template_id, "templateVersion": version.as_ref().map(|(n, _)| n), "isTemplate": input.is_template,
+        "folder": input.folder_id, "shareLink": share_link,
+    });
+    if let (Value::Object(map), Value::Object(sender)) = (&mut created, sender_metadata(sender_name.as_deref(), sender_mail.as_deref())) {
+        map.extend(sender);
+    }
+    audit(ctx, conn, Entry::new("document.created", "document", id).metadata(created)).await?;
     if !input.is_template {
         let document = reload(ctx, conn, id).await?;
         notify::emit(
@@ -936,6 +951,8 @@ pub struct UpdateInput {
     pub sender_name: Option<String>,
     /// That person's job title; "" removes it.
     pub sender_title: Option<String>,
+    /// That person's email, named in the audit trail; "" removes it.
+    pub sender_email: Option<String>,
 }
 
 pub struct Update;
@@ -946,7 +963,7 @@ impl Service for Update {
     type Output = DocumentView;
     const META: Meta = Meta::mutation(
         "documents.update",
-        "Change a draft's title, message, language, signing order, expiry, reminders, external id, metadata or the sender it is sent in the name of.",
+        "Change a draft's title, message, language, signing order, expiry, reminders, external id, metadata or the sender it is sent in the name of (name, title and email).",
         Access::Permission(Permission::DocumentsCreate),
     )
     .tool();
@@ -967,7 +984,8 @@ impl Service for Update {
                 sequential = coalesce($5, sequential), expires_at = coalesce($6, expires_at), reminder_days = coalesce($7, reminder_days),
                 external_id = case when $8::text is null then external_id else nullif($8, '') end, metadata = coalesce($9, metadata),
                 sender_name = case when $10::text is null then sender_name else nullif($10, '') end,
-                sender_title = case when $11::text is null then sender_title else nullif($11, '') end, updated_at = now() where id = $1",
+                sender_title = case when $11::text is null then sender_title else nullif($11, '') end,
+                sender_email = case when $12::text is null then sender_email else nullif($12, '') end, updated_at = now() where id = $1",
         )
         .bind(document.id)
         .bind(input.title.as_deref().map(title).transpose()?)
@@ -980,6 +998,7 @@ impl Service for Update {
         .bind(input.metadata.map(|m| metadata(Some(m))).transpose()?)
         .bind(input.sender_name.as_deref().map(|v| sender_text(Some(v), "The sender's name").map(Option::unwrap_or_default)).transpose()?)
         .bind(input.sender_title.as_deref().map(|v| sender_text(Some(v), "The sender's title").map(Option::unwrap_or_default)).transpose()?)
+        .bind(input.sender_email.as_deref().map(|v| sender_email(Some(v)).map(Option::unwrap_or_default)).transpose()?)
         .execute(&mut *conn)
         .await?;
         audit(ctx, conn, Entry::new("document.updated", "document", document.id)).await?;
@@ -1695,8 +1714,15 @@ impl Service for Send {
         audit(
             ctx,
             conn,
-            Entry::new("document.sent", "document", document.id)
-                .metadata(json!({ "sha256": source.sha256, "pages": page_count, "parties": all.len() })),
+            Entry::new("document.sent", "document", document.id).metadata({
+                let mut sent = json!({ "sha256": source.sha256, "pages": page_count, "parties": all.len() });
+                if let (Value::Object(map), Value::Object(sender)) =
+                    (&mut sent, sender_metadata(document.sender_name.as_deref(), document.sender_email.as_deref()))
+                {
+                    map.extend(sender);
+                }
+                sent
+            }),
         )
         .await?;
         let document = load_document(ctx, conn, document.id, Need::Read).await?;

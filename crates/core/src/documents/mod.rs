@@ -135,7 +135,7 @@ pub mod status {
 
 pub const DOCUMENT_COLUMNS: &str = "id, title, status, is_template, template_id, owner_id, message, language, sequential, expires_at, reminder_days, \
      source_file_id, sealed_file_id, original_sha256, sealed_sha256, page_count, external_id, metadata, sent_at, completed_at, canceled_at, created_at, updated_at, \
-     legal_hold, legal_hold_reason, legal_hold_at, review_links, folder_id, archived_at, template_version, sender_name, sender_title";
+     legal_hold, legal_hold_reason, legal_hold_at, review_links, folder_id, archived_at, template_version, sender_name, sender_title, sender_email";
 
 #[derive(Debug, Clone, Serialize, JsonSchema, sqlx::FromRow)]
 #[serde(rename_all = "camelCase")]
@@ -182,6 +182,8 @@ pub struct DocumentRow {
     pub sender_name: Option<String>,
     /// That person's title, shown after their name.
     pub sender_title: Option<String>,
+    /// That person's email, recorded in the audit trail beside the user who sent it.
+    pub sender_email: Option<String>,
 }
 
 pub const PARTY_COLUMNS: &str = "id, document_id, role, name, email, phone, personal_number, company, sign_order, delivery, auth_to_view, auth_to_sign, \

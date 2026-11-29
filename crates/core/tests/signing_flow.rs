@@ -1319,3 +1319,75 @@ async fn names_the_sender_and_shows_earlier_signatures() {
         std::fs::write(path, B64.decode(sealed.content_base64).unwrap()).unwrap();
     }
 }
+
+#[tokio::test]
+async fn later_signers_see_earlier_signatures_and_the_log_names_the_sender() {
+    let Some(app) = app().await else { return };
+    let api_user = user(&app, "Integration Key", Role::Sender).await;
+    let bad = serde_json::json!({ "title": "Agreement", "senderName": "Anna Berg", "senderEmail": "not an email" });
+    assert_eq!(kind(call::<docs::Create>(&api_user, serde_json::from_value(bad).unwrap()).await), ErrorKind::BadRequest);
+    let create =
+        serde_json::json!({ "title": "Agreement", "sequential": true, "senderName": "Anna Berg", "senderEmail": " Anna@Example.org " });
+    let document = call::<docs::Create>(&api_user, serde_json::from_value(create).unwrap()).await.unwrap();
+    let id = document.document.id;
+    assert_eq!(document.document.sender_email.as_deref(), Some("anna@example.org"));
+
+    call::<docs::Upload>(
+        &api_user,
+        docs::UploadInput { document_id: id, name: "a.pdf".into(), content_base64: B64.encode(sample_pdf(1)), ..Default::default() },
+    )
+    .await
+    .unwrap();
+    let mut company = party("Carl", PartyRole::Signer, Delivery::Link, AuthMethod::Standard);
+    company.sign_order = Some(1);
+    let mut employee = party("Eva", PartyRole::Signer, Delivery::Link, AuthMethod::Standard);
+    employee.sign_order = Some(2);
+    let saved =
+        call::<docs::SetParties>(&api_user, docs::SetPartiesInput { document_id: id, parties: vec![company, employee] }).await.unwrap();
+    let fields = vec![field(Some(saved[0].id), FieldKind::Signature, 0, 0.7), field(Some(saved[1].id), FieldKind::Signature, 0, 0.8)];
+    call::<docs::SetFields>(&api_user, docs::SetFieldsInput { document_id: id, fields }).await.unwrap();
+    call::<docs::Send>(&api_user, docs::SendInput { id, expires_at: None }).await.unwrap();
+
+    let tokens: Vec<String> = {
+        let mut conn = app.db.acquire().await.unwrap();
+        parties(&mut conn, id).await.unwrap().iter().map(|p| signer_token(&app.keys, p)).collect()
+    };
+    let signer = signer_ctx(&app);
+    let open = |token: &String| signing::OpenInput { token: token.clone(), session: None, redirect_url: None };
+    let drawn = logo_png();
+    call::<signing::Sign>(
+        &signer,
+        signing::SignInput {
+            token: tokens[0].clone(),
+            session: None,
+            values: vec![],
+            signature: Some(SignatureInput { typed_name: None, image_png_base64: Some(B64.encode(&drawn)) }),
+            consent: true,
+        },
+    )
+    .await
+    .unwrap();
+
+    let second = call::<signing::Open>(&signer, open(&tokens[1])).await.unwrap();
+    let carl = &second.signatures[0];
+    assert_eq!(carl.image_png_base64.as_deref(), Some(B64.encode(&drawn).as_str()), "the drawn signature, for the preview");
+    assert_eq!(carl.typed_name, None);
+    assert_eq!(carl.fields.len(), 1, "only Carl's own signature field");
+    assert_eq!((carl.fields[0].page, carl.fields[0].y), (0, 0.7));
+    assert!(second.fields.iter().all(|f| f.party_id != Some(saved[0].id)), "Carl's fields themselves stay hidden");
+
+    let events: Vec<(String, String, serde_json::Value)> = sqlx::query_as(
+        "select action, actor_label, metadata from audit_log where entity_id = $1 and action in ('document.created', 'document.sent') order by id",
+    )
+    .bind(id.to_string())
+    .fetch_all(&app.db)
+    .await
+    .unwrap();
+    assert_eq!(events.len(), 2);
+    for (action, actor, metadata) in &events {
+        assert_eq!(actor, "integration.key@example.com", "the API user stays the actor");
+        assert_eq!((metadata["senderName"].as_str(), metadata["senderEmail"].as_str()), (Some("Anna Berg"), Some("anna@example.org")));
+        let line = opensign_core::documents::evidence_text::event(opensign_core::i18n::Lang::En, action, actor, metadata).unwrap();
+        assert!(line.ends_with("by Anna Berg (anna@example.org) via integration.key@example.com"), "{line}");
+    }
+}

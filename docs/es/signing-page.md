@@ -24,7 +24,7 @@ La parte rellena sus campos: texto, números, desplegables, listas de selección
 
 En un documento que se firma en orden, una parte que abre su enlace antes de tiempo ve «Otras personas firman antes que usted. Le enviaremos un correo cuando sea su turno».
 
-Cuando otros ya han firmado o aprobado, la página los muestra en **Ya firmado**, con cuándo y cómo se identificaron, para que una parte vea, por ejemplo, que su organización firmó antes.
+Cuando otros ya han firmado o aprobado, la página los muestra en **Ya firmado**, con cuándo y cómo se identificaron, para que una parte vea, por ejemplo, que su organización firmó antes. Sus firmas también aparecen en sus campos de firma del documento, solo para lectura.
 
 ## Firmar
 
