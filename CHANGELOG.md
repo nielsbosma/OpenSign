@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.16] - 2026-11-30
+
+### Security
+
+- curve25519-dalek 5.1.0 fixes RUSTSEC-2026-0620 (wrong results from the AVX-512 backend). OpenSign does not build that backend, so it was not affected; the update keeps the dependency check passing.
+
+### Note
+
+- 0.1.15 was tagged but its image was never published, because the dependency check failed. 0.1.16 contains everything in 0.1.15.
+
 ## [0.1.15] - 2026-11-29
 
 ### Added
